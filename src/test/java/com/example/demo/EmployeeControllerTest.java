@@ -31,21 +31,23 @@ class EmployeeControllerTest {
 
     @Test
     void shouldCreateEmployee() {
-        Employee employee = new Employee("Alex", "Engineering", 75000);
+        Employee employee = new Employee(null, "Alex", "Engineering", 75000, "alex@example.com");
         employee.setId(1L);
         when(repository.save(any(Employee.class))).thenReturn(employee);
 
-        ResponseEntity<Employee> result = controller.create(new Employee("Alex", "Engineering", 75000));
+        ResponseEntity<Employee> result = controller.create(
+                new Employee(null, "Alex", "Engineering", 75000, "alex@example.com"));
 
         assertEquals(HttpStatus.CREATED, result.getStatusCode());
         assertNotNull(result.getHeaders().getLocation());
         assertEquals("/api/employees/1", result.getHeaders().getLocation().getPath());
+        assertEquals("alex@example.com", result.getBody().getEmail());
         verify(repository).save(any(Employee.class));
     }
 
     @Test
     void shouldGetEmployeeById() {
-        Employee employee = new Employee("Alex", "Engineering", 75000);
+        Employee employee = new Employee(null, "Alex", "Engineering", 75000, "alex@example.com");
         employee.setId(1L);
         when(repository.findById(1L)).thenReturn(Optional.of(employee));
 
@@ -54,6 +56,22 @@ class EmployeeControllerTest {
         assertEquals(HttpStatus.OK, result.getStatusCode());
         assertNotNull(result.getBody());
         assertEquals("Alex", result.getBody().getName());
+        assertEquals("alex@example.com", result.getBody().getEmail());
+    }
+
+    @Test
+    void shouldUpdateEmployeeEmail() {
+        Employee existing = new Employee(null, "Alex", "Engineering", 75000, "old@example.com");
+        existing.setId(1L);
+        when(repository.findById(1L)).thenReturn(Optional.of(existing));
+        when(repository.save(existing)).thenReturn(existing);
+
+        ResponseEntity<Employee> result = controller.update(
+                1L, new Employee(null, "Alex", "Engineering", 75000, "new@example.com"));
+
+        assertEquals(HttpStatus.OK, result.getStatusCode());
+        assertNotNull(result.getBody());
+        assertEquals("new@example.com", result.getBody().getEmail());
     }
 
     @Test

@@ -54,6 +54,7 @@ public class EmployeeController {
                     existing.setName(update.getName());
                     existing.setDepartment(update.getDepartment());
                     existing.setSalary(update.getSalary());
+                    existing.setEmail(update.getEmail());
                     return ResponseEntity.ok(repository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
